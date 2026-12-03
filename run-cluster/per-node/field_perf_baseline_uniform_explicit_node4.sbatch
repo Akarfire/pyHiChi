@@ -6,7 +6,6 @@
 
 #SBATCH -N 1 
 #SBATCH -n 1 
-#SBATCH --nodelist=node4
 
 thread_num=1
 export OMP_NUM_THREADS=$thread_num
