@@ -16,7 +16,7 @@ add_executable(mpi_perf_tests
     ${MPI_SOURCES}
 )
 
-target_link_libraries(mpi_perf_tests
+target_link_libraries(mpi_perf_tests PUBLIC
     MPI::MPI_CXX    
     ${FFT_LIBS}
 )
@@ -28,7 +28,12 @@ add_executable(reference_perf_test
     ${MPI_SOURCES}
 )
 
-target_link_libraries(reference_perf_test
+target_link_libraries(reference_perf_test PUBLIC
     MPI::MPI_CXX    
     ${FFT_LIBS}
 )
+
+if (USE_OMP)
+    target_link_libraries(mpi_perf_tests PUBLIC OpenMP::OpenMP_CXX)
+    target_link_libraries(reference_perf_test PUBLIC OpenMP::OpenMP_CXX)
+endif()
