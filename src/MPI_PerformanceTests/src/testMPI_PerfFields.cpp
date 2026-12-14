@@ -8,6 +8,10 @@
 
 #include "MpiPerfTestUtilities.h"
 
+#ifdef __USE_OMP__
+    #include <omp.h>
+#endif
+
 //#define VERIFY
 
 using namespace pfc;
@@ -296,6 +300,17 @@ int main(int argc, char** argv)
     }
 
     std::ofstream logStream = openPerfLog(opts, sections, mpi_rank);
+
+    #ifdef __USE_OMP__
+        const char* env = getenv("OMP_NUM_THREADS");
+        logStream << "=== OpenMP environment ===\n"
+                << "  OMP_NUM_THREADS (env)   = " << (env ? env : "(unset)") << "\n"
+                << "  omp_get_max_threads()   = " << omp_get_max_threads() << "\n"
+                << "  omp_get_num_procs()     = " << omp_get_num_procs() << "\n"
+                << "  omp_get_dynamic()       = " << omp_get_dynamic() << "\n"
+                << "  omp_get_max_active_levels()        = " << omp_get_max_active_levels() << "\n"
+                << "==========================\n";
+    #endif
 
     if (mpi_rank == 0)
     {
