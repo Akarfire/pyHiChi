@@ -54,8 +54,8 @@ namespace pfc
         void generateB(FP time) override;
         void generateE(FP time) override;
 
-        virtual void save(std::ostream& ostr);
-        virtual void load(std::istream& istr);
+        virtual void save(std::ostream& ostr) override;
+        virtual void load(std::istream& istr) override;
 
         FieldBoundaryCondition<GridType>* createInstance(
             GridType* grid, Int3 leftBorderIndex, Int3 rightBorderIndex, CoordinateEnum axis) override {
