@@ -20,5 +20,5 @@ echo "======================="
 
 export OMP_NUM_THREADS=$thread_num
 numactl --physcpubind=0-$(($thread_num - 1)) ../../build/unix_makefiles/src/MPI_PerformanceTests/mpi_perf_tests \
-    --grid-longitudinal 512 --grid-transverse 512 --log-file "log_mpi${SLURM_NTASKS}_omp${thread_num}_${SLURM_JOB_ID}.log"
+    --grid-longitudinal 512 --grid-transverse 512 --split-mode uniform --log-file "log_mpi${SLURM_NTASKS}_omp${thread_num}_${SLURM_JOB_ID}.log"
 unset OMP_NUM_THREADS
