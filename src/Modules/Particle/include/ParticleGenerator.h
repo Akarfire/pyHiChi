@@ -10,8 +10,8 @@
 
 namespace pfc {
     class ParticleGenerator {
-        typedef typename VectorTypeHelper<Three, Real>::Type PositionType;
-        typedef typename VectorTypeHelper<Three, Real>::Type MomentumType;
+        typedef typename VectorTypeHelper<Dimension::Three, Real>::Type PositionType;
+        typedef typename VectorTypeHelper<Dimension::Three, Real>::Type MomentumType;
         typedef ParticleTypes TypeIndexType;
         typedef Real WeightType;
     public:
