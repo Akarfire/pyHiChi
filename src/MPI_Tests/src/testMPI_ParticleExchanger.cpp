@@ -10,17 +10,8 @@
 
 using namespace mpi;
 
-using ParticleWriteType = pfc::Particle<pfc::Three>;
-using ParticleReadType = pfc::ParticleProxy<pfc::Three>;
-
-void setupParticles()
-{
-    pfc::ParticleInfo::typesVector = { { pfc::constants::electronMass, pfc::constants::electronCharge },
-        { pfc::constants::electronMass, -pfc::constants::electronCharge },
-        { pfc::constants::protonMass, -pfc::constants::electronCharge } };
-        pfc::ParticleInfo::types = &pfc::ParticleInfo::typesVector[0];
-        pfc::ParticleInfo::numTypes = sizeParticleTypes;
-}
+using ParticleWriteType = pfc::Particle<pfc::Dimension::Three>;
+using ParticleReadType = pfc::ParticleProxy<pfc::Dimension::Three>;
 
 pfc::FP3 limitPosition(const pfc::FP3& pos, const pfc::FP3& lower_lim, const pfc::FP3& upper_lim)
 {
@@ -66,7 +57,7 @@ TEST(MPI_ParticleExchanger, Exhange_Non_Periodical_One_To_Many_3_3_3)
     mpi::ParticleExchanger<Transfer::ParticleData> particleExchanger;
 
     // Creating particle type & array
-    MPI_Datatype particle_type = mpi::ParticleUtils<pfc::Three>::defineParticleType();
+    MPI_Datatype particle_type = mpi::ParticleUtils<pfc::Dimension::Three>::defineParticleType();
     pfc::ParticleArray3d particle_array;    
 
     // Config
@@ -192,7 +183,7 @@ TEST(MPI_ParticleExchanger, Exhange_Non_Periodical_All_3_3_3)
     mpi::ParticleExchanger<Transfer::ParticleData> particleExchanger;
 
     // Creating particle type & array
-    MPI_Datatype particle_type = mpi::ParticleUtils<pfc::Three>::defineParticleType();
+    MPI_Datatype particle_type = mpi::ParticleUtils<pfc::Dimension::Three>::defineParticleType();
     pfc::ParticleArray3d particle_array;    
 
     // Config
@@ -280,7 +271,7 @@ TEST(MPI_ParticleExchanger, Exhange_Periodical_All_3_3_3)
     mpi::ParticleExchanger<Transfer::ParticleData> particleExchanger;
 
     // Creating particle type & array
-    MPI_Datatype particle_type = mpi::ParticleUtils<pfc::Three>::defineParticleType();
+    MPI_Datatype particle_type = mpi::ParticleUtils<pfc::Dimension::Three>::defineParticleType();
     pfc::ParticleArray3d particle_array;    
 
     // Config

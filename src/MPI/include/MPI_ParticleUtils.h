@@ -53,7 +53,7 @@ public:
 
         // Position Type
         MPI_Datatype position_type;
-        MPI_Type_contiguous(dimension, MPI_DOUBLE, &position_type);
+        MPI_Type_contiguous(static_cast<int>(dimension), MPI_DOUBLE, &position_type);
         MPI_Type_commit(&position_type);
 
         // Momentum Type

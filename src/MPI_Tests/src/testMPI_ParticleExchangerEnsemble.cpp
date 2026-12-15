@@ -11,17 +11,8 @@
 
 using namespace mpi;
 
-using ParticleWriteType = pfc::Particle<pfc::Three>;
-using ParticleReadType = pfc::ParticleProxy<pfc::Three>;
-
-void setupParticlesEns()
-{
-    pfc::ParticleInfo::typesVector = { { pfc::constants::electronMass, pfc::constants::electronCharge },
-        { pfc::constants::electronMass, -pfc::constants::electronCharge },
-        { pfc::constants::protonMass, -pfc::constants::electronCharge } };
-        pfc::ParticleInfo::types = &pfc::ParticleInfo::typesVector[0];
-        pfc::ParticleInfo::numTypes = sizeParticleTypes;
-}
+using ParticleWriteType = pfc::Particle<pfc::Dimension::Three>;
+using ParticleReadType = pfc::ParticleProxy<pfc::Dimension::Three>;
 
 pfc::FP3 limitPositionEns(const pfc::FP3& pos, const pfc::FP3& lower_lim, const pfc::FP3& upper_lim)
 {
@@ -48,8 +39,6 @@ using Transfer = mpi::ParticleTransfer<mpi::ParticleTransferType::EnsembleUnifor
 
 TEST(MPI_ParticleExchanger, Ensemble_Exhange_Non_Periodical_One_To_Many_3_3_3)
 {
-    setupParticlesEns();
-
     // MPI Data
     int mpi_rank, mpi_size;
     MPI_Comm_rank(MPI_COMM_WORLD, &mpi_rank);

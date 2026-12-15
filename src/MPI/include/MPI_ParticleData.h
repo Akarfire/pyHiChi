@@ -222,6 +222,6 @@ struct ParticleData_Uniform_SoA_Ensemble
 
 
 // Defines
-typedef typename ParticleData_Uniform_SoA<pfc::Three> ParticleData3D_Uniform_SoA;
-typedef typename ParticleData_Uniform_SoA_Ensemble<pfc::Three> ParticleData3D_Uniform_SoA_Ensemble;
+typedef typename ParticleData_Uniform_SoA<pfc::Dimension::Three> ParticleData3D_Uniform_SoA;
+typedef typename ParticleData_Uniform_SoA_Ensemble<pfc::Dimension::Three> ParticleData3D_Uniform_SoA_Ensemble;
 }
