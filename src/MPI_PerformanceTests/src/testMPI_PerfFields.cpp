@@ -308,7 +308,6 @@ int main(int argc, char** argv)
                 << "  omp_get_max_threads()   = " << omp_get_max_threads() << "\n"
                 << "  omp_get_num_procs()     = " << omp_get_num_procs() << "\n"
                 << "  omp_get_dynamic()       = " << omp_get_dynamic() << "\n"
-                << "  omp_get_max_active_levels()        = " << omp_get_max_active_levels() << "\n"
                 << "==========================\n";
     #endif
 
