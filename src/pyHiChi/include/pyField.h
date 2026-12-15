@@ -624,5 +624,4 @@ namespace pfc
         std::shared_ptr<pyFieldBase> pyWrappedField;
         FP factor = 1.0;
     };
-
 }
