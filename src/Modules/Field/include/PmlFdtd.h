@@ -124,8 +124,6 @@ namespace pfc {
     inline void PmlFdtd::updateB3D()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
-        const FP dx = this->grid->steps.x, dy = this->grid->steps.y, dz = this->grid->steps.z;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)
@@ -157,8 +155,6 @@ namespace pfc {
     inline void PmlFdtd::updateB2D()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
-        const FP dx = this->grid->steps.x, dy = this->grid->steps.y, dz = this->grid->steps.z;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)
@@ -188,8 +184,6 @@ namespace pfc {
     inline void PmlFdtd::updateB1D()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
-        const FP dx = this->grid->steps.x, dy = this->grid->steps.y, dz = this->grid->steps.z;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)
@@ -227,8 +221,6 @@ namespace pfc {
     inline void PmlFdtd::updateE3D()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
-        const FP dx = this->grid->steps.x, dy = this->grid->steps.y, dz = this->grid->steps.z;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)
@@ -260,8 +252,6 @@ namespace pfc {
     inline void PmlFdtd::updateE2D()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
-        const FP dx = this->grid->steps.x, dy = this->grid->steps.y, dz = this->grid->steps.z;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)
@@ -291,8 +281,6 @@ namespace pfc {
     inline void PmlFdtd::updateE1D()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
-        const FP dx = this->grid->steps.x, dy = this->grid->steps.y, dz = this->grid->steps.z;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)

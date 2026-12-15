@@ -185,11 +185,11 @@ void testExchange(
     mpi::FieldExchanger exchanger(grid->numCells, numExternalCells);
 
     MPI_Barrier(topology->getTopologyCommunicator());
-    exchanger.performExchangeSequence(grid->Ex.getData(), topology, rank, topology->getTopologyCommunicator());
+    exchanger.performExchangeSequence(grid->Ex.getData(), topology, rank, topology->getTopologyCommunicator(), 0);
     MPI_Barrier(topology->getTopologyCommunicator());
 
     // Check
-    for (int r = 0; r < real_size; r++)
+    for (int r = 0; r < size; r++)
     {
         for (int dir = 0; dir < 6; dir++)
         {
