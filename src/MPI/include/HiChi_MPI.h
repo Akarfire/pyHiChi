@@ -8,3 +8,6 @@
 #include "MPI_GridSlicer.h"
 #include "MPI_BoudaryManager.h"
 #include "MPI_BoundaryCondition.h"
+
+#include "MPI_CurrentBoundaries.h"
+#include "MPI_ParticleBoundaries.h"

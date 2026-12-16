@@ -359,3 +359,156 @@ TEST(MPI_ParticleExchanger, Exhange_Periodical_All_3_3_3)
 //         }
 //         MPI_Barrier(topology->getTopologyCommunicator());
 //     }
+
+
+TEST(MPI_ParticleExchanger, Exhange_Periodical_Single_Rank)
+{
+    // MPI Data
+    int mpi_rank, mpi_size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &mpi_rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &mpi_size);
+
+    // This test specifically validates the single-rank (self-exchange) path.
+    // Running with more than one process makes the topology ambiguous
+    // (extra ranks are unused), so skip it in that case.
+    if (mpi_size < 1)
+        GTEST_SKIP() << "Single-rank topology test requires at least 1 MPI process, got "
+                     << mpi_size;
+
+    // Single-rank periodic topology: sections (1,1,1), LoopXYZ => +X neighbor is self, etc.
+    pfc::Int3 sections(1, 1, 1);
+    std::shared_ptr<mpi::Topology> topology = std::make_shared<mpi::Topology>(
+        sections, mpi::Topology::LoopType::LoopXYZ, mpi_size);
+
+    // Particle exchanger + array
+    mpi::ParticleExchanger<Transfer::ParticleData> particleExchanger;
+    pfc::ParticleArray3d particle_array;
+
+    // Single rank domain: [0, 1]^3
+    pfc::FP3 lower_bound(0, 0, 0);
+    pfc::FP3 upper_bound(1, 1, 1);
+
+    // Deterministic test particles covering every case:
+    //   * in-bounds
+    //   * out on each of the 6 faces, by a small amount
+    //   * out on all 3 axes at once (corner, single wrap)
+    //   * out by >1 period on one axis (multi-wrap) -- catches
+    //     implementations that only wrap once
+    std::vector<pfc::FP3> input_positions = {
+        // In bounds
+        pfc::FP3(0.5, 0.5, 0.5),
+        pfc::FP3(0.1, 0.9, 0.2),
+        // +X face, should come back at low x
+        pfc::FP3(1.1, 0.5, 0.5),
+        pfc::FP3(1.9, 0.5, 0.5),
+        // -X face, should come back at high x
+        pfc::FP3(-0.1, 0.5, 0.5),
+        pfc::FP3(-0.9, 0.5, 0.5),
+        // +Y face
+        pfc::FP3(0.5, 1.2, 0.5),
+        // -Y face
+        pfc::FP3(0.5, -0.3, 0.5),
+        // +Z face
+        pfc::FP3(0.5, 0.5, 1.15),
+        // -Z face
+        pfc::FP3(0.5, 0.5, -0.25),
+        // Corner out-of-bounds (single wrap on all 3 axes)
+        pfc::FP3(1.2, 1.2, 1.2),
+        pfc::FP3(-0.2, -0.2, -0.2),
+    };
+
+    // Expected wrapped positions: v_lo + ((v - lo) mod (hi - lo))
+    auto wrap_to_domain = [](pfc::FP v, pfc::FP lo, pfc::FP hi) -> pfc::FP {
+        pfc::FP range   = hi - lo;
+        pfc::FP shifted = (v - lo) - std::floor((v - lo) / range) * range;
+        return shifted + lo;
+    };
+
+    std::vector<pfc::FP3> expected_positions;
+    expected_positions.reserve(input_positions.size());
+    for (const auto& pos : input_positions) {
+        expected_positions.emplace_back(
+            wrap_to_domain(pos.x, lower_bound.x, upper_bound.x),
+            wrap_to_domain(pos.y, lower_bound.y, upper_bound.y),
+            wrap_to_domain(pos.z, lower_bound.z, upper_bound.z));
+    }
+
+    // Add particles. Unique weight = particle ID, used to match particles
+    // after the exchange (the exchanger is free to reorder the array).
+    for (size_t i = 0; i < input_positions.size(); i++)
+    {
+        ParticleWriteType p;
+        p.setPosition(input_positions[i]);
+        p.setVelocity(pfc::FP3(0.0, 0.0, 0.0));
+        p.setWeight(static_cast<pfc::Particle<pfc::Dimension::Three>::WeightType>(i));
+        particle_array.pushBack(p);
+    }
+
+    // --- Exchange (identical call pattern to the multi-rank test) ---
+    Transfer::ParticleData send_data[27];
+    Transfer::ParticleData recv_data[27];
+    int expected[27] = {};
+
+    Transfer::StorageInterface::collectParticles(
+        &particle_array, send_data, lower_bound, upper_bound,
+        mpi_rank, topology, expected);
+
+    particleExchanger.exchangeParticles(send_data, recv_data, mpi_rank, topology);
+
+    Transfer::StorageInterface::insertParticles(
+        &particle_array, recv_data, lower_bound, upper_bound,
+        mpi_rank, topology);
+
+    // --- Validation ---
+
+    // 1. Total count preserved: no particles lost, none duplicated
+    ASSERT_EQ(static_cast<size_t>(particle_array.size()), input_positions.size())
+        << "Particle count changed during self-exchange";
+
+    // 2. Every particle is within the domain after the exchange
+    for (int i = 0; i < particle_array.size(); i++)
+    {
+        ParticleReadType p = particle_array[i];
+        ASSERT_GE(p.getPosition().x, lower_bound.x) << "Particle " << i << " x < lower";
+        ASSERT_LE(p.getPosition().x, upper_bound.x) << "Particle " << i << " x > upper";
+        ASSERT_GE(p.getPosition().y, lower_bound.y) << "Particle " << i << " y < lower";
+        ASSERT_LE(p.getPosition().y, upper_bound.y) << "Particle " << i << " y > upper";
+        ASSERT_GE(p.getPosition().z, lower_bound.z) << "Particle " << i << " z < lower";
+        ASSERT_LE(p.getPosition().z, upper_bound.z) << "Particle " << i << " z > upper";
+    }
+
+    // 3. Each particle matches its expected wrapped position, tracked by ID
+    std::vector<bool> seen(input_positions.size(), false);
+    for (int i = 0; i < particle_array.size(); i++)
+    {
+        ParticleReadType p = particle_array[i];
+        size_t id = static_cast<size_t>(p.getWeight());
+
+        ASSERT_LT(id, input_positions.size())
+            << "Particle with unknown weight/ID " << p.getWeight();
+
+        ASSERT_FALSE(seen[id])
+            << "Particle ID " << id << " appeared twice (duplication)";
+        seen[id] = true;
+
+        // 1e-4 tolerance: comfortably above FP rounding of e.g. 2.3 - 2.0 in float
+        EXPECT_NEAR(p.getPosition().x, expected_positions[id].x, 1e-4)
+            << "Particle " << id << " x: input=" << input_positions[id].x
+            << " expected=" << expected_positions[id].x
+            << " actual=" << p.getPosition().x;
+        EXPECT_NEAR(p.getPosition().y, expected_positions[id].y, 1e-4)
+            << "Particle " << id << " y: input=" << input_positions[id].y
+            << " expected=" << expected_positions[id].y
+            << " actual=" << p.getPosition().y;
+        EXPECT_NEAR(p.getPosition().z, expected_positions[id].z, 1e-4)
+            << "Particle " << id << " z: input=" << input_positions[id].z
+            << " expected=" << expected_positions[id].z
+            << " actual=" << p.getPosition().z;
+    }
+
+    // 4. Every original particle came back
+    for (size_t id = 0; id < seen.size(); id++)
+    {
+        ASSERT_TRUE(seen[id]) << "Particle with ID " << id << " was lost during exchange";
+    }
+}

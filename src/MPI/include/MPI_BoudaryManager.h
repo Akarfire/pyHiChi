@@ -34,7 +34,7 @@ public:
 
     // Setup field boundary conditions for subgrids, based on global grid boundary requirements
     // global_boundaries are specified in the following order: +X, -X, +Y, -Y, +Z, -Z
-    static void setupBoundaryConditions(std::unique_ptr<FieldSolverType>& fieldSolver, BoundaryType global_boundaries[6], 
+    static void setupBoundaryConditions(FieldSolverType* fieldSolver, BoundaryType global_boundaries[6], 
                                         std::shared_ptr<mpi::Topology> topology, std::shared_ptr<mpi::FieldExchanger> fieldExchanger, int rank)
     {
         for (int dir = 0; dir < 6; dir++)

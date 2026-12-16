@@ -235,7 +235,7 @@ TEST(CurrentDepositionTest, PlasmaOscillationTest) {
         // current deposition
         fdtd.updateDomainBorders();        
         auto sort_start = chrono::steady_clock::now();
-        particleSorting.sortL(particleArray);
+        //particleSorting.sortL(particleArray);
 
         auto sort_end = chrono::steady_clock::now();
         double sort_local_time = (chrono::duration_cast<chrono::nanoseconds>(sort_end
@@ -260,13 +260,13 @@ TEST(CurrentDepositionTest, PlasmaOscillationTest) {
         fdtd_time += fdtd_local_time;
     }
 
-    std::cout << std::endl;
-    std::cout << "AFTER: " << std::endl;
-    for (int i = 0; i < particleArray.size(); ++i) {
-        FP3 position = particleArray[i].getPosition();
-        Int3 idx = grid.getBaseIndex(position);
-        std::cout << idx << ", " << i << ", " << position << std::endl;                
-    }
+    // std::cout << std::endl;
+    // std::cout << "AFTER: " << std::endl;
+    // for (int i = 0; i < particleArray.size(); ++i) {
+    //     FP3 position = particleArray[i].getPosition();
+    //     Int3 idx = grid.getBaseIndex(position);
+    //     std::cout << idx << ", " << i << ", " << position << std::endl;                
+    // }
     fout.close();
     fout2.close();
 

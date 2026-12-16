@@ -196,7 +196,7 @@ public:
         boundaries[reflectIndex + 1] = mpi::BoundaryType::Reflect;
 
         using BoundaryManager = mpi::FieldBoundaryManager<FieldSolverType, GridType, TTypeDefinitionsFieldTest::ReflectBoundaryConditionType>;
-        BoundaryManager::setupBoundaryConditions(this->fieldSolver, boundaries, this->topology, this->fieldExchanger, mpi_rank);
+        BoundaryManager::setupBoundaryConditions(this->fieldSolver.get(), boundaries, this->topology, this->fieldExchanger, mpi_rank);
     }
 
 };

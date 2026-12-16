@@ -111,7 +111,7 @@ public:
             mpi::BoundaryType::Periodic, // -Z
         };
         using BoundaryManager = mpi::FieldBoundaryManager<FieldSolverType, GridType, TTypeDefinitionsFieldTest::ReflectBoundaryConditionType>;
-        BoundaryManager::setupBoundaryConditions(fieldSolver, boundaries, topology, fieldExchanger, mpi_rank);
+        BoundaryManager::setupBoundaryConditions(fieldSolver.get(), boundaries, topology, fieldExchanger, mpi_rank);
 
         initializeGrid();
     }

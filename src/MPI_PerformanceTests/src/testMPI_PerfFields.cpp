@@ -164,7 +164,7 @@ public:
             mpi::BoundaryType::Periodic, // -Z
         };
         using BoundaryManager = mpi::FieldBoundaryManager<FieldSolverType, GridType, ReflectBoundaryConditionMonoDirectionFdtd>;
-        BoundaryManager::setupBoundaryConditions(fieldSolver, boundaries, topology, fieldExchanger, mpi_rank);
+        BoundaryManager::setupBoundaryConditions(fieldSolver.get(), boundaries, topology, fieldExchanger, mpi_rank);
 
         auto setup_end = std::chrono::high_resolution_clock::now();
         auto setup_duration = std::chrono::duration<double, std::milli>(setup_end - setup_start);
