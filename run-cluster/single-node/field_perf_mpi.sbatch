@@ -2,8 +2,8 @@
 #SBATCH -J fdtd_single_node_mpi
 #SBATCH -t 02:00:00
 #SBATCH -o logs/perf_%j.out
-#SBATCH -e logs/perf_%j.err 
-#SBATCH -N 1 
+#SBATCH -e logs/perf_%j.err
+#SBATCH -N 1
 
 thread_num=${1:-1}
 
@@ -14,11 +14,20 @@ echo "MPI tasks (-n):    ${SLURM_NTASKS}"
 echo "Tasks per node:    ${SLURM_NTASKS_PER_NODE:-<not set>}"
 echo "OMP threads/task:  ${thread_num}"
 echo "Total cores used:  $(( SLURM_NTASKS * thread_num ))"
-echo "CPU bind range:    0-$((thread_num - 1))"
-echo "Command:           numactl --physcpubind=0-$((thread_num - 1)) mpi_perf_tests ..."
 echo "======================="
 
 export OMP_NUM_THREADS=$thread_num
-numactl --physcpubind=0-$(($thread_num - 1)) ../../build/unix_makefiles/src/MPI_PerformanceTests/mpi_perf_tests \
-    --grid-longitudinal 512 --grid-transverse 512 --split-mode uniform --log-file "log_mpi${SLURM_NTASKS}_omp${thread_num}_${SLURM_JOB_ID}.log"
+
+# Intel MPI pinning: each rank gets a domain of size OMP_NUM_THREADS
+export I_MPI_PIN=1
+export I_MPI_PIN_DOMAIN=omp
+
+# OpenMP threads pinned within the domain
+export OMP_PROC_BIND=true
+export OMP_PLACES=cores
+
+srun ../../build/unix_makefiles/src/MPI_PerformanceTests/mpi_perf_tests \
+    --grid-longitudinal 512 --grid-transverse 512 --split-mode uniform \
+    --log-file "intel_bind_log_mpi${SLURM_NTASKS}_omp${thread_num}_${SLURM_JOB_ID}.log"
+
 unset OMP_NUM_THREADS
